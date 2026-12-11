@@ -22,7 +22,7 @@ compares our reconstruction with the published results, changed.
     tables.R                       Table 1 and Supplement Tables S1–S4
     figure1.R                      Figure 1, panels A and B
     build_wpp2024_life_table.R     rebuilds the person-years input from the UN file
-    00b_ingest_wpp2019.R           rebuilds the published model's 2025 cohort file
+    00b_ingest_wpp2019.R           life expectancy for the 2025 cohort file
 
 ## Data
 
@@ -49,7 +49,11 @@ Person-years lived from birth to age 5:
 
 The two build scripts rebuild these files from the UN downloads. You do
 not need to run them to reproduce the results. Each script says at the
-top where to download its source.
+top where to download its source. Births and person-years in
+`mahmud_cohort_2025.csv` come from `build_cohort_2025.R` in the
+repository justin-ortiz/mahmud-rsv-reconstruction, where the
+reconstruction is maintained. That repository also holds the two UN
+files the script reads.
 
 ## To run
 
