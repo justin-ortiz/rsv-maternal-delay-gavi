@@ -7,7 +7,7 @@ scales up slowly.
 
 The reconstruction of the published acute RSV model is version 1.1, copied
 from the repository mahmud-rsv-reconstruction, where it is maintained. The
-main results, Table 1 and Tables S1 to S3 are unchanged from version 1.0,
+main results, Table 1, and Tables S1 to S3 are unchanged from version 1.0,
 because the delay analysis reads only discounted life expectancy from the
 2025 cohort file and reports deaths and hospitalizations. Table S4, which
 compares our reconstruction with the published results, changed.
@@ -20,7 +20,7 @@ compares our reconstruction with the published results, changed.
     random_orders.R                1,000 constrained random orders of countries
     replicate_mahmud.R             checks the model against the published results
     tables.R                       Table 1 and Supplement Tables S1–S4
-    figure1.R                      Figure 1, panels A and B
+    figure1.R                      Figure S1, panels A and B
     build_wpp2024_life_table.R     rebuilds the person-years input from the UN file
     00b_ingest_wpp2019.R           life expectancy for the 2025 cohort file
 
@@ -33,7 +33,7 @@ is its Schedule sheet. The R code changes none of these values.
 
     scenarios/01_Baseline.csv ... 13_Historic_order_only.csv
     schedule.csv
-    gavi_eligible_2026.csv          the 56 countries on Gavi's list of 1 July 2026
+    gavi_eligible_2026.csv          the 56 countries on Gavi's list of July 1, 2026
 
 Inputs from the published model (Mahmud et al., BMC Medicine 2023):
 
@@ -88,7 +88,7 @@ the asthma analysis, so the two analyses share one acute model.
 
 For each scenario, women vaccinated and coverage come from the demand
 workbook. Person-years lived to age 5 are births times person-years per
-birth for that country and birth year. The published model then gives
+birth for that country and birth year. The published model then calculates
 deaths and hospitalizations prevented in each country and year.
 
 The 10,000 draws change the RSV rates, with one draw per income group,
@@ -98,7 +98,7 @@ is calculated draw by draw and has its own interval. The seed is fixed
 in `assumptions.R`.
 
 `random_orders.R` keeps Gavi's yearly counts of new introductions and
-the three start years the investment case gives, and shuffles the other
+the three start years the investment case specifies, and shuffles the other
 countries within two groups. Rates and efficacy are held at their point
 estimates, so the spread across orders comes only from country order.
 
@@ -109,7 +109,7 @@ low-income and middle-income countries. BMC Med. 2023;21:138.
 
 ## Versions
 
-The preprint posted to Research Square on 24 October 2026 corresponds to commit
+The preprint posted to Research Square on October 24, 2026 corresponds to commit
 762bd85 of the same date, which used version 1.0 of the reconstruction of the
 published acute RSV model.
 
