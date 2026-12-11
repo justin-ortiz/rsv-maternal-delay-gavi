@@ -2,8 +2,9 @@
 #
 # We apply mahmud_model.R to the published model's own inputs: its RSV
 # rates by income group, its maternal vaccine coverage for each country,
-# and a 2025 birth cohort that we calculated from UN World Population Prospects 2019. We
-# then compare the totals with the published totals for maternal
+# and a 2025 birth cohort that we calculated from UN World Population
+# Prospects 2019. We then compare the totals with the published totals
+# for maternal
 # vaccination, which are the no-intervention results minus the maternal
 # vaccine results in the published supplement (Additional file 1, Table
 # S12).
@@ -50,7 +51,7 @@ print(result, row.names = FALSE)
 write.csv(result, "results_replication.csv", row.names = FALSE)
 
 
-# Second check, added 31 October 2026: outcomes with no vaccination.
+# Second check, added October 31, 2026: outcomes with no vaccination.
 #
 # The check above compares outcomes prevented. A close match there can
 # hide two differences that cancel. This check compares the published

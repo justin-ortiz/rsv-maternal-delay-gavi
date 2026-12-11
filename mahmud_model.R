@@ -38,7 +38,7 @@ days_nonsevere   <- 5
 # The published model discounts future health effects at 3% over the
 # lifetime of the birth cohort (main paper, Methods, page 6). An RSV death
 # at 3 months happens 3 months after birth, so its DALYs are discounted by
-# 1.03 to the power of minus 0.25. Version 1.0 counted every death and
+# 1.03 to the power of minus 0.25. Version 1.0 treated every death and
 # illness as if it happened at birth.
 #
 # We take the age of each event from the published age distribution (main
@@ -113,7 +113,7 @@ mahmud_outcomes <- function(person_years, coverage, rates, life_exp_disc,
 
 # One draw of the RSV rates.
 #
-# The published model gives one set of rates for each World Bank income
+# The published model reports one set of rates for each World Bank income
 # group, so we draw once per group and every country in the group gets
 # that draw. Severe cases, admissions, and deaths share one draw, because
 # the published model ties them to severe disease. Non-severe cases get
@@ -140,8 +140,8 @@ draw_rates <- function(income_group, rates, bounds) {
 
 # One draw of efficacy against severe disease.
 #
-# We draw on the logit scale, centred on 69.4%. The trial interval is
-# not symmetric on that scale, so the spread below the centre is set
+# We draw on the logit scale, centered on 69.4%. The trial interval is
+# not symmetric on that scale, so the spread below the center is set
 # from the lower limit and the spread above it from the upper limit.
 # The draws then match the point estimate and both limits of the 97.58%
 # interval.

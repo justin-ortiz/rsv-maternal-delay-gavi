@@ -1,43 +1,56 @@
-## =============================================================================
-## Ingest: UN World Population Prospects 2019 -> analysis-ready demographic inputs
-##
-## Source: United Nations, Department of Economic and Social Affairs, Population
-##   Division (2019). World Population Prospects 2019. Distributed as the R data
-##   package `wpp2019` (author: UN Population Division; maintainer: H. Sevcikova),
-##   CRAN, version 1.1-1, published 2020-01-31, DOI 10.32614/CRAN.package.wpp2019.
-##   Source repository: https://github.com/PPgp/wpp2019
-##   The package ships every table as plain tab-delimited text under data/, so
-##   this script needs only base R.
-##
-## Why WPP 2019 and not 2024: the source acute-RSV model (Mahmud et al., BMC
-##   Medicine 2023, UNIVAC) used the 2019 revision. Reproducing its baseline
-##   requires the same demographic inputs.
-##
-## Outputs (one row per country):
-##   births_2025        live births in calendar 2025 = sum over 5-year maternal
-##                      age groups of TFR(2025-30) x %ASFR(2025-30)/100/5 x
-##                      female population(1 July 2025)
-##   PY_per_birth       person-years lived from birth to age 5 per live birth,
-##                      = (1L0 + 4L1)/l0 from an abridged life table built on
-##                      WPP 2019 mx(2025-30); both sexes weighted by the sex
-##                      ratio at birth; a0 by Andreev-Kingkade, a1 = 1.5
-##   PY_0to5            births_2025 x PY_per_birth  (UNIVAC's "PY")
-##   e0                 life expectancy at birth, 2025-30, both sexes
-##   u5mr_per1000       under-five mortality implied by the same life table
-##
-## Usage:  Rscript ingest_wpp2019.R <path-to-wpp2019-master/data> <country-list.csv> <out.csv>
-##   country-list.csv must have columns iso3, country (names as in UN M49 list
-##   or one of the aliases below).
-## =============================================================================
+# Life expectancy and demographic inputs for the 2025 birth cohort, from
+# UN World Population Prospects (WPP) 2019.
+#
+# The published model used the 2019 revision of WPP (Mahmud et al., BMC
+# Medicine 2023). To reproduce its results we needed the same demographic
+# inputs, so this script reads WPP 2019 and not a later revision.
+#
+# Source: United Nations, Department of Economic and Social Affairs,
+# Population Division (2019). World Population Prospects 2019. The UN
+# Population Division distributes it as the R data package wpp2019 (CRAN,
+# version 1.1-1, published January 31, 2020, DOI
+# 10.32614/CRAN.package.wpp2019, source at https://github.com/PPgp/wpp2019).
+# The package stores every table as tab-delimited text in its data folder,
+# so this script needs only base R.
+#
+# The script writes one row per country, with the country name, the UN
+# country code, and these columns:
+#   births_2025     Live births in calendar 2025. For each 5-year age group
+#                   of mothers, births equal TFR (2025-30) x %ASFR (2025-30)
+#                   / 100 / 5 x the female population on July 1, 2025. The
+#                   script adds up the seven age groups.
+#   PY_per_birth    Person-years lived from birth to age 5 per live birth,
+#                   from an abridged life table for age 0 and ages 1-4. The
+#                   table uses WPP 2019 death rates for 2025-30, with the
+#                   two sexes weighted by the sex ratio at birth. The rule
+#                   for a0 is in the function lt5() below, and a1 is 1.5
+#                   years.
+#   PY_0to5         births_2025 x PY_per_birth, the person-years input of
+#                   the published model.
+#   e0              Life expectancy at birth for 2025-30, with the two sexes
+#                   weighted by the sex ratio at birth.
+#   e0_discounted   e0 discounted at 3% a year, for years of life lost.
+#   u5mr_per1000    Under-5 mortality per 1,000 births from the same life
+#                   table.
+#
+# mahmud_cohort_2025.csv holds the iso3 code and five of these columns,
+# births_2025 to e0_discounted. Since version 1.1, build_cohort_2025.R
+# replaces its births and person-years, so only e0 and e0_discounted still
+# come from this script.
+#
+# To run it from a command line:
+#   Rscript 00b_ingest_wpp2019.R <wpp2019 data folder> <country list> <output file>
+# The country list is a CSV file with columns iso3 and country. Country
+# names can be the UN names or one of the aliases listed below.
 
 args   <- commandArgs(trailingOnly = TRUE)
 D      <- if (length(args) >= 1) args[1] else "wpp2019-master/data"
 clist  <- if (length(args) >= 2) args[2] else "inputs_core.csv"
 outf   <- if (length(args) >= 3) args[3] else "inputs_wpp2019_2025cohort.csv"
 
-PERIOD <- "2025-2030"   # mortality / fertility period for the 2025 birth cohort
-POPYR  <- "2025"        # 1 July population used for births
-DISC   <- 0.03          # for discounted life expectancy, used in YLL
+PERIOD <- "2025-2030"   # mortality and fertility period for the 2025 birth cohort
+POPYR  <- "2025"        # July 1 population used for births
+DISC   <- 0.03          # for discounted life expectancy, used for years of life lost
 
 rd <- function(f) read.delim(file.path(D, f), check.names = FALSE, stringsAsFactors = FALSE, encoding = "UTF-8")
 mxF <- rd("mxF.txt"); mxM <- rd("mxM.txt"); sr <- rd("sexRatio.txt")
@@ -45,7 +58,8 @@ e0F <- rd("e0Fproj.txt"); e0M <- rd("e0Mproj.txt")
 asfr <- rd("percentASFR.txt"); tfr <- rd("tfrprojMed.txt"); popF <- rd("popFprojMed.txt")
 loc <- rd("UNlocations.txt")
 
-## ---- Country matching on normalised names ----------------------------------
+# Match countries to UN locations by name, after removing accents and
+# spelling out a few abbreviations.
 norm <- function(s) {
   s <- enc2utf8(s)
   s <- chartr("\u00e0\u00e1\u00e2\u00e3\u00e4\u00e7\u00e8\u00e9\u00ea\u00eb\u00ed\u00ee\u00f1\u00f3\u00f4\u00f6\u00fa\u00fc",
@@ -71,7 +85,7 @@ if (any(is.na(countries$country_code)))
   stop("no UN location for: ", paste(countries$country[is.na(countries$country_code)], collapse = ", "))
 cc <- countries$country_code
 
-## ---- Abridged life table, ages 0 and 1-4 -------------------------------------
+# Abridged life table for age 0 and ages 1-4, one for each sex.
 lt5 <- function(mx, sex) {
   m0 <- mx[mx$age == 0, ]; m0 <- setNames(m0[[PERIOD]], m0$country_code)[as.character(cc)]
   m1 <- mx[mx$age == 1, ]; m1 <- setNames(m1[[PERIOD]], m1$country_code)[as.character(cc)]
@@ -91,7 +105,7 @@ l5 <- pm * M$l5 + (1 - pm) * F$l5
 e0 <- pm * setNames(e0M[[PERIOD]], e0M$country_code)[as.character(cc)] +
      (1 - pm) * setNames(e0F[[PERIOD]], e0F$country_code)[as.character(cc)]
 
-## ---- Births in 2025 from the fertility schedule -----------------------------
+# Births in 2025 from the fertility schedule.
 ages <- c("15-19","20-24","25-29","30-34","35-39","40-44","45-49")
 births <- sapply(cc, function(c) {
   T  <- tfr[[PERIOD]][tfr$country_code == c]
