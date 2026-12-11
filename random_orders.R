@@ -3,7 +3,7 @@
 # Run after run_analysis.R, which this file sources. It takes a few
 # minutes.
 #
-# Gavi's investment case gives the number of new introductions in each
+# Gavi's investment case specifies the number of new introductions in each
 # year and start years for Ethiopia, Pakistan, and the DRC. It does not
 # say which countries fill the other years, so we assigned them. In the
 # primary analysis, the six other readiness network countries take the
@@ -50,7 +50,7 @@ stopifnot(length(network) == 8, length(named) == 3, length(three_yr) == 3,
           sum(counts) == 37)
 
 # The open years, one per introduction, after removing the years Gavi
-# gives to the named countries.
+# assigns to the named countries.
 open_years <- NULL
 for (y in names(counts))
   open_years <- c(open_years, rep(as.numeric(y), counts[[y]] - sum(named == as.numeric(y))))
@@ -70,7 +70,7 @@ start_years <- function(order) {
 # the rise to full coverage change between orders and schedules.
 #   Baseline uptake: 80% of full coverage in the first year and full
 #   coverage after, except one third, two thirds, then full in the three
-#   countries Gavi gives 3 years.
+#   countries Gavi assigns 3 years.
 #   Slower scale-up: equal steps over 5 years in those three countries
 #   and over 3 years in all others.
 base <- read.csv(baseline_file, stringsAsFactors = FALSE)

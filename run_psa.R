@@ -66,7 +66,7 @@ write.csv(psa, "results_uncertainty.csv", row.names = FALSE)
 # age 5 x RSV death rate x the share of deaths before age 5 that happen
 # by 6 months (severe_by_6mo in mahmud_model.R). This is the same
 # quantity the model multiplies by coverage and efficacy, so deaths
-# prevented can be stated as a percentage of it. It counts every infant
+# prevented can be stated as a percentage of it. It includes every infant
 # born 2028-2037 in the 56 countries, whether or not the country has
 # introduced the vaccine. Births are the same in every scenario file,
 # so we take them from the reference.

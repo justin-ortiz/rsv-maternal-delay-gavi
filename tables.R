@@ -68,8 +68,9 @@ ref <- r$scenario == r$scenario[1]
 
 # ---- Table 1 ---------------------------------------------------------
 # Baseline, five delays, and slower scale-up on baseline dates, with a
-# 1-year delay, and with a 2-year delay. The percentage is the change in deaths prevented as a
-# share of deaths prevented on the baseline schedule.
+# 1-year delay, and with a 2-year delay. The percentage is the change in
+# deaths prevented as a share of deaths prevented on the baseline
+# schedule.
 
 t1 <- r[match(c("01_Baseline", "02_One_year_later", "03_Two_years_later",
                 "04_Three_years_later", "05_Four_years_later", "06_Five_years_later",

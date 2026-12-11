@@ -12,10 +12,10 @@
 # scenario is compared with.
 scenario_folder <- "scenarios"
 
-# Years of birth counted in the analysis.
+# Years of birth included in the analysis.
 years <- 2028:2037
 
-# The 56 countries eligible for Gavi support on 1 July 2026, in the
+# The 56 countries eligible for Gavi support on July 1, 2026, in the
 # order of Gavi's list (by phase, then by name). The random country
 # orders in random_orders.R start from this order, so keep it as is.
 eligible_file <- "gavi_eligible_2026.csv"
@@ -23,8 +23,8 @@ eligible_file <- "gavi_eligible_2026.csv"
 # Inputs from the published model, one row per country.
 #   mahmud_inputs.csv       income group and RSV rates per 100,000
 #   mahmud_cohort_2025.csv  discounted life expectancy at birth for the
-#                           2025 birth cohort (UN WPP 2019). Used only
-#                           for DALYs, which this paper does not report.
+#                           2025 birth cohort (UN WPP 2019). We use it
+#                           only for DALYs, which this paper does not report.
 inputs_file <- "mahmud_inputs.csv"
 cohort_file <- "mahmud_cohort_2025.csv"
 bounds_file <- "mahmud_bounds.csv"
