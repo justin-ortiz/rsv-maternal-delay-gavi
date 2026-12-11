@@ -62,7 +62,9 @@ files the script reads.
 2. In RStudio, set the working folder with Session, Set Working
    Directory, To Source File Location.
 3. Run `replicate_mahmud.R`. It prints our results next to the published
-   results and writes `results_replication.csv`.
+   results and writes `results_replication.csv` (outcomes prevented, used
+   for Table S4) and `results_replication_baseline.csv` (outcomes with no
+   vaccination).
 4. Run `run_analysis.R`. It prints deaths prevented for every scenario
    and writes `results_scenarios.csv`. It takes a few seconds.
 5. Run `run_psa.R`. It writes `results_uncertainty.csv` and
@@ -70,9 +72,12 @@ files the script reads.
    applies 10,000 draws to every scenario.
 6. Run `random_orders.R`. It writes `results_random_orders.csv` and
    `results_random_orders_deaths.csv`. It takes a few minutes.
-7. Run `tables.R` and then `figure1.R`. They read the result files and
-   write the tables as tab-delimited text and the figure panels as PNG
-   and TIFF files.
+7. Run `tables.R` and then `figure1.R`. They read the result files.
+   `tables.R` writes Table 1 and Tables S1 to S4 as tab-delimited text
+   (`table_1.tsv` and `table_S1.tsv` to `table_S4.tsv`). `figure1.R`
+   writes Figure S1 as PNG and TIFF files, with each panel on its own
+   (`figure1a`, `figure1b`) and both panels on one page (`figure1`), and
+   writes the numbers plotted in panel A to `figure1_series.csv`.
 
 A new run overwrites the result files. The files in this repository are
 the results we report.
