@@ -13,7 +13,9 @@
 #   points show each of the 1,000 constrained random country orders.
 #
 # Writes figure1a.png, figure1a.tiff, figure1b.png, figure1b.tiff (300
-# dpi), and figure1_series.csv, the numbers plotted in panel A.
+# dpi), and figure1_series.csv, the numbers plotted in panel A. The last
+# section also writes figure1.png and figure1.tiff, the two panels on
+# one page for the journal.
 
 source("run_analysis.R")
 
@@ -138,3 +140,26 @@ png("figure1a.png", width = 6.5, height = 4.5, units = "in", res = 300); draw_a(
 tiff("figure1a.tiff", width = 6.5, height = 4.5, units = "in", res = 300, compression = "lzw"); draw_a(); dev.off()
 png("figure1b.png", width = 6.5, height = 4, units = "in", res = 300); draw_b(); dev.off()
 tiff("figure1b.tiff", width = 6.5, height = 4, units = "in", res = 300, compression = "lzw"); draw_b(); dev.off()
+
+
+# ---- Combined figure for the journal ----------------------------------
+# Panel A above panel B on one 6.5 x 9 inch page, each panel at the same
+# size as above, with a white strip above each panel for its letter.
+# CID asks for TIFF at 300 dpi or more.
+combined <- function() {
+  # par(fig) sets where each panel sits on the page, as fractions of the
+  # page height measured from the bottom: panel A from 4.15 to 8.65
+  # inches, panel B from 0 to 4 inches.
+  par(fig = c(0, 1, 4.15 / 9, 8.65 / 9))
+  draw_a()
+  par(fig = c(0, 1, 0, 4 / 9), new = TRUE)
+  draw_b()
+  # The letters, placed in inches on the whole page. Bold, 16 point.
+  par(fig = c(0, 1, 0, 1), mar = c(0, 0, 0, 0), new = TRUE)
+  plot.new()
+  plot.window(xlim = c(0, 6.5), ylim = c(0, 9), xaxs = "i", yaxs = "i")
+  text(0.05, 8.95, "A", adj = c(0, 1), font = 2, cex = 16 / 12)
+  text(0.05, 4.20, "B", adj = c(0, 1), font = 2, cex = 16 / 12)
+}
+png("figure1.png", width = 6.5, height = 9, units = "in", res = 300); combined(); dev.off()
+tiff("figure1.tiff", width = 6.5, height = 9, units = "in", res = 300, compression = "lzw"); combined(); dev.off()
